@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Q1 CaliFlower · LibreQ1Pro</title>
+<style>
+body{font:17px system-ui;color:#183130;background:#f1f3eb;margin:0}main{max-width:760px;margin:auto;padding:28px 20px}form,section{background:white;border:1px solid #cdd8cf;border-radius:12px;padding:20px;margin-top:18px}h1{margin:.2em 0}label{display:block;margin-bottom:12px}#points{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:5px 16px}input{display:block;box-sizing:border-box;width:100%;margin-top:5px;padding:7px;border:1px solid #6f8883;border-radius:5px;font:inherit}button{padding:9px 16px;background:#1f6055;color:white;border:0;border-radius:6px;font:inherit}pre{background:#e8eee8;padding:12px;white-space:pre-wrap;overflow-wrap:anywhere}#message{font-weight:600}
+</style><main><h1>Q1 CaliFlower · LibreQ1Pro</h1>
+<p>Введите средние замеры в миллиметрах по точкам 1–10 карты вашей модели. Сначала печатайте без коррекции перекоса.</p>
+<form id="measure"><label>Масштаб модели (1 = 100%)<input id="scale" inputmode="decimal" value="1" required></label><div id="points"></div><button>Рассчитать</button></form>
+<section aria-live="polite"><div id="message">Результаты появятся после расчёта.</div><pre id="result" hidden></pre><p>Команды сохранения выполняйте в простое. Для контрольной печати используйте <code>Q1_CALIFLOWER_APPLY</code> после линии подачи.</p></section>
+</main><script>
+"use strict";
+const nominal = [100, 50, 100, 50, 100, 50, 100, 50, 100, 100];
+const labels = ["X внешняя","X внешняя","X внутренняя","X внутренняя","Y внешняя","Y внешняя","Y внутренняя","Y внутренняя","AC","BD"];
+function factor(ac, bd, ad) {
+  const b = Math.sqrt((ac * ac + bd * bd - 2 * ad * ad) / 2);
+  const cos = (ac * ac - ad * ad - b * b) / (2 * ad * b);
+  if (!(b > 0) || !(cos > -1 && cos < 1)) throw new Error("Диагонали и размер X несовместимы. Проверьте замеры.");
+  return Math.tan(Math.PI / 2 - Math.acos(cos));
+}
+function calculate(scale, values) {
+  if (!Number.isFinite(scale) || scale < 0.75 || scale > 2 || values.length !== 10 ||
+      values.some(v => !Number.isFinite(v) || v <= 0 || v > 1000)) {
+    throw new Error("Введите десять положительных замеров и масштаб от 0,75 до 2.");
+  }
+  const errors = values.map((v, i) => v / (nominal[i] * scale) - 1);
+  const mean = values => values.reduce((a,b) => a+b, 0) / values.length;
+  const x = mean(errors.slice(0, 4));
+  const y = mean(errors.slice(4, 8));
+  const dims = [values[8], values[9], 50 * Math.SQRT2 * (1 + x) * scale];
+  const measured = factor(...dims);
+  const cmd = dims.map(v => v.toFixed(2));
+  const xy = factor(...cmd.map(Number));
+  return {x, y, xy, degrees: Math.atan(measured) * 180 / Math.PI, cmd};
+}
+if (typeof module !== "undefined") module.exports = {calculate, factor};
+if (typeof document !== "undefined") {
+  const points = document.getElementById("points");
+  labels.forEach((name, i) => {
+    const label = document.createElement("label");
+    label.append((i+1) + ". " + name);
+    const input = document.createElement("input");
+    input.inputMode = "decimal";
+    input.required = true;
+    label.append(input);
+    points.append(label);
+  });
+  const num = v => v.trim() ? Number(v.trim().replace(",", ".")) : NaN;
+  document.getElementById("measure").addEventListener("submit", event => {
+    event.preventDefault();
+    const message = document.getElementById("message");
+    const result = document.getElementById("result");
+    try {
+      const r = calculate(num(document.getElementById("scale").value), [...points.querySelectorAll("input")].map(e => num(e.value)));
+      message.textContent = "Размер X " + (100*r.x).toFixed(3) + "% · Y " + (100*r.y).toFixed(3) + "% · xy_skew " + r.xy.toFixed(6);
+      result.textContent = "SET_SKEW XY=" + r.cmd.join(",") + "\nSKEW_PROFILE SAVE=CaliFlower\nSAVE_CONFIG";
+      result.hidden = false;
+    } catch (e) {
+      message.textContent = e.message;
+      result.textContent = "";
+      result.hidden = true;
+    }
+  });
+}
+</script></html>
