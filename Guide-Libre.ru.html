@@ -1,0 +1,947 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>QidiCaliFlower — LibreQ1Pro</title>
+  <style>
+    :root {
+      --bg: #f5f1e8;
+      --paper: #fffdf8;
+      --ink: #1d1c1a;
+      --muted: #666157;
+      --line: #d9cfbf;
+      --accent: #b6482f;
+      --accent-soft: #f4ddd6;
+      --good: #2f6b45;
+      --good-soft: #dfeee5;
+      --warn: #8a5d10;
+      --warn-soft: #f6e8c8;
+      --bad: #9c0006;
+      --bad-soft: #ffc7ce;
+      --info: #245c73;
+      --info-soft: #dcecf3;
+      --code-bg: #201d1a;
+      --code-fg: #f6f1e8;
+      --shadow: 0 18px 50px rgba(34, 26, 18, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", "Trebuchet MS", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at top right, rgba(182, 72, 47, 0.08), transparent 28%),
+        radial-gradient(circle at left 20%, rgba(36, 92, 115, 0.08), transparent 24%),
+        var(--bg);
+      line-height: 1.6;
+    }
+
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 32px 20px 56px; }
+
+    .hero {
+      background: linear-gradient(135deg, rgba(255, 253, 248, 0.96), rgba(248, 240, 229, 0.96));
+      border: 1px solid rgba(182, 72, 47, 0.16);
+      border-radius: 28px;
+      padding: 28px 32px;
+      box-shadow: var(--shadow);
+    }
+
+    .eyebrow {
+      display: inline-block;
+      padding: 6px 12px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    h1 { margin: 14px 0 10px; font-size: clamp(30px, 5vw, 46px); line-height: 1.05; }
+    .lead { max-width: 860px; color: var(--muted); font-size: 18px; margin: 0; }
+
+    .tabs {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 18px;
+      padding: 10px 0;
+      background: var(--bg);
+    }
+
+    .tab-btn {
+      border: 1px solid var(--line);
+      background: var(--paper);
+      color: var(--ink);
+      border-radius: 14px;
+      padding: 10px 18px;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tab-btn[aria-selected="true"] {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: grid; gap: 20px; margin-top: 8px; }
+
+    .quick-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-top: 18px;
+    }
+
+    .card {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: 0 8px 22px rgba(34, 26, 18, 0.04);
+    }
+
+    .card h3 { margin: 0 0 8px; font-size: 18px; }
+    .card p { margin: 0; color: var(--muted); font-size: 15px; }
+
+    section {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      padding: 26px;
+      box-shadow: var(--shadow);
+      min-width: 0;
+    }
+
+    h2 { margin: 0 0 14px; font-size: 28px; line-height: 1.15; }
+    h3 { margin: 24px 0 10px; font-size: 20px; }
+    p { margin: 0 0 12px; }
+    ul, ol { margin: 10px 0 0 0; padding-left: 22px; }
+    li + li { margin-top: 8px; }
+    a { color: var(--info); }
+
+    .panel {
+      border-radius: 18px;
+      padding: 18px 18px 16px;
+      margin-top: 16px;
+      border: 1px solid transparent;
+    }
+
+    .panel strong { display: block; margin-bottom: 8px; font-size: 15px; }
+    .panel.warn { background: var(--warn-soft); border-color: rgba(138, 93, 16, 0.18); }
+    .panel.good { background: var(--good-soft); border-color: rgba(47, 107, 69, 0.18); }
+    .panel.info { background: var(--info-soft); border-color: rgba(36, 92, 115, 0.18); }
+    .panel.bad { background: var(--bad-soft); border-color: rgba(156, 0, 6, 0.2); }
+
+    .codebox {
+      margin-top: 14px;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid rgba(32, 29, 26, 0.18);
+    }
+
+    .compare-stack { display: grid; gap: 14px; margin-top: 14px; }
+    .codebox.current { border-color: rgba(79, 64, 53, 0.55); }
+    .codebox.current .label { background: #352c26; color: #eadfcf; }
+    .codebox.current pre { background: #231f1b; color: #f6efe6; }
+
+    .codebox .label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: #2a2622;
+      color: #dfd4c4;
+      padding: 10px 14px;
+      font-size: 13px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .label-main { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; }
+
+    .copy-btn, .btn {
+      border: 0;
+      border-radius: 10px;
+      padding: 8px 12px;
+      background: var(--good);
+      color: #f6f1e8;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      text-transform: none;
+      letter-spacing: 0;
+    }
+
+    .btn.secondary { background: #5a5249; }
+    .btn.big { font-size: 16px; padding: 12px 18px; border-radius: 14px; text-decoration: none; display: inline-block; }
+    .copy-btn:hover, .btn:hover { filter: brightness(1.08); }
+
+    pre {
+      margin: 0;
+      padding: 16px;
+      overflow-x: auto;
+      background: var(--code-bg);
+      color: var(--code-fg);
+      font-size: 14px;
+      line-height: 1.55;
+      font-family: Consolas, "Courier New", monospace;
+    }
+
+    code.inline {
+      padding: 2px 7px;
+      border-radius: 8px;
+      background: rgba(32, 29, 26, 0.08);
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 0.96em;
+      overflow-wrap: anywhere;
+    }
+
+    .table-scroll { overflow-x: auto; margin-top: 14px; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      border-radius: 16px;
+      border: 1px solid var(--line);
+    }
+
+    th, td {
+      text-align: left;
+      vertical-align: top;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    th {
+      background: #f0e8da;
+      font-size: 13px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    .step {
+      display: grid;
+      grid-template-columns: 54px 1fr;
+      gap: 14px;
+      margin-top: 18px;
+      align-items: start;
+    }
+
+    .step > div { min-width: 0; }
+
+    .step .num {
+      width: 54px;
+      height: 54px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #b6482f, #d76446);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      font-weight: 800;
+      box-shadow: 0 8px 18px rgba(182, 72, 47, 0.22);
+    }
+
+    .muted { color: var(--muted); }
+    .small { font-size: 14px; }
+
+    figure { margin: 14px 0 0; }
+    figure img { max-width: 100%; height: auto; border-radius: 14px; border: 1px solid var(--line); background: #fff; }
+    figcaption { font-size: 14px; color: var(--muted); margin-top: 6px; }
+
+    .fig-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 16px; }
+    .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+
+    /* калькулятор */
+    .meas td, .meas th { padding: 6px 8px; vertical-align: middle; }
+    .meas th { white-space: nowrap; }
+    .meas input {
+      width: 84px;
+      padding: 7px 8px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      font: inherit;
+      font-variant-numeric: tabular-nums;
+      background: #fff;
+    }
+    .meas .num-cell { font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .meas .kind { font-size: 12px; color: var(--muted); }
+    input.ok { background: #c6efce; border-color: #8cc79a; color: #006100; }
+    input.mid { background: #ffeb9c; border-color: #d9b84a; color: #9c5700; }
+    input.far { background: #ffc7ce; border-color: #d98a94; color: #9c0006; }
+
+    .field { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+    .field label { min-width: 230px; }
+    .field input {
+      width: 120px;
+      padding: 8px 10px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      font: inherit;
+      background: #fff;
+    }
+
+    .legend { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; font-size: 14px; }
+    .legend span { padding: 3px 10px; border-radius: 8px; }
+
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-top: 14px; }
+    .kpi { border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; background: #fff; }
+    .kpi .k { font-size: 13px; color: var(--muted); }
+    .kpi .v { font-size: 24px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .kpi .s { font-size: 13px; color: var(--muted); }
+
+    .toolbar { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+
+    details { margin-top: 16px; border: 1px solid var(--line); border-radius: 16px; padding: 12px 16px; background: #fff; }
+    details summary { cursor: pointer; font-weight: 700; }
+
+    .footer { text-align: center; color: var(--muted); font-size: 14px; margin-top: 24px; }
+
+    @media (max-width: 760px) {
+      .wrap { padding: 18px 14px 38px; }
+      .hero, section { padding: 22px 16px; border-radius: 22px; }
+      .tabs { flex-wrap: nowrap; overflow-x: auto; gap: 6px; }
+      .tab-btn { padding: 8px 12px; white-space: nowrap; font-size: 14px; }
+      .step { grid-template-columns: 1fr; }
+      .split { grid-template-columns: minmax(0, 1fr); }
+      .label-main { flex-direction: column; align-items: flex-start; }
+      .step .num { width: 46px; height: 46px; border-radius: 14px; }
+      .field label { min-width: 0; width: 100%; }
+      .meas input { width: 64px; }
+    }
+
+    @media print {
+      body { background: #fff; }
+      .wrap { max-width: none; padding: 0; }
+      .tabs, .copy-btn, .btn, .toolbar { display: none !important; }
+      .tab-panel { display: grid !important; gap: 16px; }
+      .hero, section { box-shadow: none; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <span class="eyebrow">QidiCaliFlower • QIDI Q1 Pro • LibreQ1Pro</span>
+      <h1>Калибровка перекоса XY и размеров на QIDI Q1 Pro</h1>
+      <p class="lead">Всё в одном файле: порядок работы, модель для печати, как снимать замеры, калькулятор QidiCaliFlower (по мотивам таблицы CaliFlower v14.1) и правки конфигов Klipper под Q1 Pro.</p>
+      <p class="muted small">Версия для LibreQ1Pro. Коррекция включается после линии подачи, только для проверенного профиля.</p>
+    </header>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn" role="tab" data-tab="start">1. Порядок работы</button>
+      <button class="tab-btn" role="tab" data-tab="klipper">2. Настройка Klipper</button>
+      <button class="tab-btn" role="tab" data-tab="measure">3. Печать и замеры</button>
+      <button class="tab-btn" role="tab" data-tab="calc">4. Калькулятор</button>
+    </nav>
+
+    <!-- ===================== 1. ПОРЯДОК РАБОТЫ ===================== -->
+    <div class="tab-panel" id="tab-start" role="tabpanel">
+      <section>
+        <h2>Порядок работы</h2>
+        <p>Вкладки идут в том порядке, в котором всё делается. Настройку Klipper достаточно сделать один раз; потом цикл «печать → замеры → калькулятор» можно повторять.</p>
+
+        <div class="step"><div class="num">1</div><div>
+          <h3>Подготовить Klipper (один раз)</h3>
+          <p>Добавить <code class="inline">[skew_correction]</code> через файл <code class="inline">user_califlower.cfg</code>, очистку <code class="inline">SET_SKEW CLEAR=1</code> до G28 и в <code class="inline">_PRINT_STOP</code>. Загрузить профиль после линии подачи только в контрольном профиле Orca. Всё по шагам — во вкладке <a href="#klipper" data-goto="klipper">«Настройка Klipper»</a>.</p>
+          <p class="muted small">Загрузку профиля можно добавить заранее: пока профиля <code class="inline">CaliFlower</code> нет, Klipper при <code class="inline">SKEW_PROFILE LOAD</code> только пишет «Load failed, unknown profile» и печать продолжается без коррекции.</p>
+        </div></div>
+
+        <div class="step"><div class="num">2</div><div>
+          <h3>Напечатать QidiCaliFlower без коррекции</h3>
+          <p>Перед печатью в консоли: <code class="inline">SET_SKEW CLEAR=1</code>. Если профиль <code class="inline">CaliFlower</code> уже сохранён и грузится в <code class="inline">PRINT_START</code>, для «чистой» калибровки временно закомментируй строку загрузки (или используй режим уточнения во вкладке калькулятора). Модель и настройки печати — во вкладке <a href="#measure" data-goto="measure">«Печать и замеры»</a>.</p>
+        </div></div>
+
+        <div class="step"><div class="num">3</div><div>
+          <h3>Снять 10 замеров по 3 раза</h3>
+          <p>Позиции 1, 2, 5, 6, 9, 10 — внешние губки, 3, 4, 7, 8 — внутренние. Стрелки на модели показывают X+ и Y+.</p>
+        </div></div>
+
+        <div class="step"><div class="num">4</div><div>
+          <h3>Внести замеры в калькулятор</h3>
+          <p>Во вкладке <a href="#calc" data-goto="calc">«Калькулятор»</a> цвет ячейки сразу показывает, правильная ли точка замера. Калькулятор выдаёт готовую команду <code class="inline">SET_SKEW XY=…</code>, поправки размеров для слайсера и <code class="inline">rotation_distance</code>.</p>
+        </div></div>
+
+        <div class="step"><div class="num">5</div><div>
+          <h3>Применить и сохранить профиль</h3>
+          <p>В консоли Klipper (не во время печати — <code class="inline">SAVE_CONFIG</code> перезапускает Klipper):</p>
+          <div class="codebox">
+            <div class="label"><div class="label-main"><span>Последовательность</span><span>консоль</span></div></div>
+            <pre>SET_SKEW XY=&lt;из калькулятора&gt;
+SKEW_PROFILE SAVE=CaliFlower
+SAVE_CONFIG</pre>
+          </div>
+        </div></div>
+
+        <div class="step"><div class="num">6</div><div>
+          <h3>Проверочная печать</h3>
+          <p>Напечатать QidiCaliFlower ещё раз уже с профилем, внести новые замеры и отметить в калькуляторе «печать с загруженным профилем». Остаточный перекос должен быть в пределах нескольких сотых градуса. Если нет — калькулятор посчитает уточнённый <code class="inline">xy_skew</code>.</p>
+        </div></div>
+
+        <div class="panel info">
+          <strong>Перекос и размеры — по очереди</strong>
+          Если перекос больше 0.5°, сначала исправь его, напечатай модель заново и только потом правь масштаб XY (усадку в слайсере или rotation_distance). Так рекомендует автор исходного метода CaliFlower.
+        </div>
+        <div class="panel warn">
+          <strong>Когда вообще стоит делать эту калибровку</strong>
+          Это один из последних шагов калибровки. До него принтер уже должен быть настроен: поток (flow), натяжение ремней, input shaping, pressure advance. Грубая поверхность, сопли и коробление заметно портят точность замеров.
+        </div>
+      </section>
+
+      <section>
+        <h2>Что в папке</h2>
+        <div class="table-scroll"><table>
+          <thead><tr><th>Файл</th><th>Зачем</th></tr></thead>
+          <tbody>
+            <tr><td>QidiCaliFlower.libreq1.ru.html</td><td>Этот файл: инструкция и калькулятор. Работает офлайн. Модель и карту точек используйте из своего комплекта CaliFlower.</td></tr>
+            <tr><td>QidiCaliFlower.stl</td><td>Калибровочная модель из вашего комплекта CaliFlower, в этот выпуск не входит.</td></tr>
+          </tbody>
+        </table></div>
+      </section>
+    </div>
+
+
+<h2>Настройка Klipper на LibreQ1Pro</h2>
+<p>Эта инструкция относится к LibreQ1Pro со штатными макросами Libre. custom.cfg, CLEAR_NOZZLE_PLR и изменения стокового загрузчика здесь не требуются.</p>
+<h3>1. Подключить модуль и сохранить исходники</h3>
+<p>Скачайте из релиза <code>user_califlower.cfg</code>. Сохраните копии <code>printer.cfg</code> и <code>gcode_macro.cfg</code>. Добавьте в начало <code>printer.cfg</code>, до SAVE_CONFIG:</p>
+<pre>[include user_califlower.cfg]</pre>
+<p>Если в принтере уже есть <code>[skew_correction]</code>, оставьте только одну активную секцию. Сохраните свой блок SAVE_CONFIG и другие калибровки.</p>
+<h3>2. Очистка перед движениями подготовки и парковки</h3>
+<p>В существующем <code>PRINT_START</code> до <code>G28</code>, а в существующем <code>_PRINT_STOP</code> до парковки добавьте:</p>
+<pre>    # CaliFlower: подготовка и парковка в нескорректированных координатах
+    SET_SKEW CLEAR=1</pre>
+<p>Через <code>_PRINT_STOP</code> проходят и <code>PRINT_END</code>, и <code>CANCEL_PRINT</code>. Перезапустите Klipper в простое.</p>
+<h3>3. Напечатать и замерить</h3>
+<p>Напечатайте модель без коррекции. Для исходной геометрии сохраните масштаб модели, записанный в калькуляторе, и не используйте корректировку XY в слайсере. Повторите замеры 1–10 и внесите средние или отдельные повторы.</p>
+<h3>4. Сохранить результат</h3>
+<p>Выполните из калькулятора <code>SET_SKEW XY=…</code>, <code>SKEW_PROFILE SAVE=CaliFlower</code>, <code>SAVE_CONFIG</code>. Последняя команда перезапускает Klipper. Старые нулевые значения не импортируйте.</p>
+<h3>5. Контрольная печать</h3>
+<p>Сделайте копию профиля принтера Orca. В её стартовом G-code после линии подачи и <code>M400</code> добавьте <code>Q1_CALIFLOWER_APPLY</code>. Сетка и очистка останутся до включения профиля. Держите модель с запасом от механических границ. После контрольной печати сверьте остаточный перекос.</p>
+<h3>Откат</h3>
+<p>Уберите вызов из копии профиля Orca. Если отключаете сам модуль, сначала удалите добавленные вызовы <code>SET_SKEW</code>, затем include. Прочие результаты SAVE_CONFIG сохраните.</p>
+    <!-- ===================== 3. ПЕЧАТЬ И ЗАМЕРЫ ===================== -->
+    <div class="tab-panel" id="tab-measure" role="tabpanel">
+      <section>
+        <h2>Модель и печать</h2>
+        <div class="toolbar" style="margin-top:0">
+          <a class="btn big" id="stl-download" download="QidiCaliFlower.stl" href="#">Скачать QidiCaliFlower.stl</a>
+        </div>
+        <ul>
+          <li>Печатай с обычными настройками слайсера и тем пластиком, под который калибруешь. Разные пластики усаживаются по-разному — результаты разных пластиков не смешивай.</li>
+          <li><b>Не поворачивай модель.</b> Она уже правильно ориентирована при импорте; стрелки на модели должны смотреть в X+ и Y+. Если модель повёрнута, знак перекоса будет неверным.</li>
+          <li>Одна модель на столе, без других деталей рядом.</li>
+          <li>Можно печатать в увеличенном масштабе (если штангенциркуль позволяет) — тогда укажи тот же масштаб в калькуляторе. Минимум 0.75.</li>
+          <li>Перед печатью: <code class="inline">SET_SKEW CLEAR=1</code>, а если профиль уже грузится в PRINT_START — закомментируй загрузку (кроме проверочной печати).</li>
+        </ul>
+        <div class="panel info">
+          <strong>Инструмент</strong>
+          Цифровой или нониусный штангенциркуль с диапазоном не меньше 100 мм (при масштабе 1). Понадобятся и обычные губки, и верхние губки для внутренних размеров.
+        </div>
+      </section>
+
+      <section>
+        <h2>Точки замеров</h2>
+        <div class="split">
+          <figure>
+            
+            <figcaption>Точки замеров. Стрелки в центре — направления X+ и Y+.</figcaption>
+          </figure>
+          <div>
+            <div class="table-scroll" style="margin-top:0"><table>
+              <thead><tr><th>№</th><th>Размер</th><th>Губки</th><th>Ось</th></tr></thead>
+              <tbody>
+                <tr><td>1</td><td>100</td><td>внешние</td><td>X</td></tr>
+                <tr><td>2</td><td>50</td><td>внешние</td><td>X</td></tr>
+                <tr><td>3</td><td>100</td><td>внутренние</td><td>X</td></tr>
+                <tr><td>4</td><td>50</td><td>внутренние</td><td>X</td></tr>
+                <tr><td>5</td><td>100</td><td>внешние</td><td>Y</td></tr>
+                <tr><td>6</td><td>50</td><td>внешние</td><td>Y</td></tr>
+                <tr><td>7</td><td>100</td><td>внутренние</td><td>Y</td></tr>
+                <tr><td>8</td><td>50</td><td>внутренние</td><td>Y</td></tr>
+                <tr><td>9</td><td>100</td><td>внешние</td><td>диагональ X−Y− → X+Y+ (AC)</td></tr>
+                <tr><td>10</td><td>100</td><td>внешние</td><td>диагональ X−Y+ → X+Y− (BD)</td></tr>
+              </tbody>
+            </table></div>
+            <p class="muted small" style="margin-top:10px">Каждый размер — 3 раза, калькулятор усредняет. Размеры указаны для масштаба 1. Если замер отличается от эталона больше чем на 5 мм, а модель напечаталась нормально — почти наверняка измерена не та точка.</p>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2>Как ставить штангенциркуль</h2>
+        <p>Выступы на модели нужны, чтобы губки каждый раз вставали в одно и то же место. Прижимай губки к плоским граням выступов, а не к скруглениям.</p>
+        <div class="fig-grid">
+          <figure><figcaption>Внешний замер 100 мм.</figcaption></figure>
+          <figure><figcaption>Внешний замер 50 мм.</figcaption></figure>
+          <figure><figcaption>Обычные губки (слева) и внутренние (справа) — внутренние смотрят друг от друга.</figcaption></figure>
+          <figure><figcaption>Внутренний замер 100 мм.</figcaption></figure>
+          <figure><figcaption>Внутренний замер 50 мм.</figcaption></figure>
+        </div>
+      </section>
+    </div>
+
+    <!-- ===================== 4. КАЛЬКУЛЯТОР ===================== -->
+    <div class="tab-panel" id="tab-calc" role="tabpanel">
+      <section>
+        <h2>Замеры</h2>
+        <div class="field" style="margin-top:0">
+          <label for="scale">Масштаб модели</label>
+          <input id="scale" type="text" inputmode="decimal" value="1">
+          <span class="muted small">как в слайсере, 1 = 100%; не меньше 0.75</span>
+        </div>
+        <div class="table-scroll">
+          <table class="meas">
+            <thead><tr><th>№</th><th>Замер 1</th><th>Замер 2</th><th>Замер 3</th><th>Среднее</th><th>Эталон</th><th>Ошибка</th></tr></thead>
+            <tbody id="meas-body"></tbody>
+          </table>
+        </div>
+        <div class="legend">
+          <span style="background:#c6efce;color:#006100">отклонение ≤ 1 мм — точка верная</span>
+          <span style="background:#ffeb9c;color:#9c5700">&gt; 1 мм — перепроверь замер</span>
+          <span style="background:#ffc7ce;color:#9c0006">&gt; 5 мм — не та точка или грубая ошибка steps/rotation_distance</span>
+        </div>
+        <p class="muted small" style="margin-top:8px">Цвет говорит только о том, в ту ли точку попал штангенциркуль, а не о качестве печати. Можно вводить через запятую или точку. Замеры сохраняются в этом браузере.</p>
+        <div class="toolbar">
+          <button class="btn secondary" id="btn-reset" type="button">Сбросить замеры</button>
+          <button class="btn secondary" id="btn-report" type="button">Скопировать отчёт</button>
+        </div>
+      </section>
+
+      <section>
+        <h2>Результаты</h2>
+        <div id="calc-error" class="panel bad" hidden></div>
+        <div class="kpis">
+          <div class="kpi"><div class="k">Ошибка X</div><div class="v" id="r-x">—</div><div class="s" id="r-xc"></div></div>
+          <div class="kpi"><div class="k">Ошибка Y</div><div class="v" id="r-y">—</div><div class="s" id="r-yc"></div></div>
+          <div class="kpi"><div class="k">Угол между X и Y</div><div class="v" id="r-angle">—</div><div class="s">идеал 90°</div></div>
+          <div class="kpi"><div class="k">Перекос XY</div><div class="v" id="r-skew">—</div><div class="s" id="r-skewc"></div></div>
+          <div class="kpi"><div class="k">Внутренние размеры</div><div class="v" id="r-in">—</div><div class="s" id="r-inc"></div></div>
+          <div class="kpi"><div class="k">Внешние размеры</div><div class="v" id="r-out">—</div><div class="s" id="r-outc"></div></div>
+        </div>
+        <div id="diag"></div>
+        <details>
+          <summary>Как читать результаты</summary>
+          <ul>
+            <li>Ошибки X и Y обе отрицательные — деталь меньше нужного на указанный процент; обе положительные — больше.</li>
+            <li>Q1 Pro — CoreXY, оси X и Y связаны, поэтому для размеров берётся среднее двух ошибок. Если X и Y сильно отличаются — проверь натяжение ремней.</li>
+            <li>Внутренние и внешние размеры показывают пере- или недоэкструзию: внутренние отрицательные, а внешние положительные — стенки толстые (переэкструзия); наоборот — тонкие (недоэкструзия). Это индикатор, а не точная настройка потока.</li>
+            <li>Расчёт ведётся по центру линии сопла, поэтому перекос почти не зависит от толщины стенок.</li>
+            <li>Если угол почти 90°, а размеры сильно отличаются от эталона — проблема не в перекосе: неравномерные стенки, расширение/сужение стенок в слайсере или неверный поток.</li>
+          </ul>
+        </details>
+      </section>
+
+      <section>
+        <h2>Коррекция перекоса в Klipper</h2>
+        <label class="field" style="margin-top:0"><input type="checkbox" id="verify-mode" style="width:auto"> Эта модель напечатана <b>с загруженным</b> профилем (проверочная печать)</label>
+
+        <div id="mode-raw">
+          <p>Модель напечатана без коррекции — в консоли Klipper по очереди:</p>
+          <div class="codebox">
+            <div class="label"><div class="label-main"><span>Задать и сохранить профиль</span><span>консоль Klipper</span></div><button class="copy-btn" data-target="out-setskew">Скопировать</button></div>
+            <pre id="out-setskew">—</pre>
+          </div>
+          <p class="muted small" style="margin-top:10px">SAVE_CONFIG перезапускает Klipper — не во время печати. Перед этим в printer.cfg должна быть секция <code class="inline">[skew_correction]</code>.</p>
+        </div>
+
+        <div id="mode-verify" hidden>
+          <p>Модель напечатана с активной коррекцией — этим замерам SET_SKEW давать нельзя: он заменит профиль, а не уточнит его. Смотрим остаток:</p>
+          <div class="codebox">
+            <div class="label"><div class="label-main"><span>Проверка остатка (ничего не меняет)</span><span>консоль Klipper</span></div><button class="copy-btn" data-target="out-calcskew">Скопировать</button></div>
+            <pre id="out-calcskew">—</pre>
+          </div>
+          <div class="field">
+            <label for="cur-factor">Текущий xy_skew (из GET_CURRENT_SKEW, число «radians»)</label>
+            <input id="cur-factor" type="text" inputmode="decimal" placeholder="например 0.003491">
+          </div>
+          <div id="refine-out"></div>
+        </div>
+
+        <div class="kpis">
+          <div class="kpi"><div class="k">Коэффициент xy_skew</div><div class="v" id="r-factor">—</div><div class="s">так его покажет Klipper</div></div>
+          <div class="kpi"><div class="k">Сдвиг X при Y = 100 мм</div><div class="v" id="r-shift100">—</div><div class="s">−Y × xy_skew</div></div>
+          <div class="kpi"><div class="k">Сдвиг X у заднего края</div><div class="v" id="r-shift254">—</div><div class="s">Y = 254 мм</div></div>
+        </div>
+        <details>
+          <summary>Откуда берутся три числа SET_SKEW</summary>
+          <ul>
+            <li><b>AC</b> — среднее замера 9 (диагональ от X−Y− к X+Y+).</li>
+            <li><b>BD</b> — среднее замера 10 (вторая диагональ).</li>
+            <li><b>AD</b> не измеряется: это 70.71 × (1 + ошибка X) × масштаб, то есть теоретическая сторона квадрата с учётом масштаба X. Не подставляй сюда измеренную сторону.</li>
+            <li>Числа округлены до 0.01 мм, как в исходной таблице CaliFlower. Klipper сам считает сторону AB из двух диагоналей и AD.</li>
+          </ul>
+        </details>
+      </section>
+
+      <section>
+        <h2>Коррекция размеров</h2>
+        <p>Если ошибка X/Y в пределах ~0.5% — это обычно усадка пластика, правь её в слайсере (в профиле филамента). Если больше — правь rotation_distance и проверь механику на люфты.</p>
+        <div class="kpis">
+          <div class="kpi"><div class="k">Усадка филамента XY (QIDI Studio / Orca)</div><div class="v" id="r-shrink">—</div><div class="s">поле «Shrinkage (XY)» филамента</div></div>
+          <div class="kpi"><div class="k">Или масштаб модели XY</div><div class="v" id="r-partscale">—</div><div class="s">X и Y отдельно, Z = 100%</div></div>
+        </div>
+        <h3>rotation_distance (printer.cfg)</h3>
+        <div class="field">
+          <label for="rd-x">Текущий rotation_distance [stepper_x]</label>
+          <input id="rd-x" type="text" inputmode="decimal" value="39.88">
+        </div>
+        <div class="field">
+          <label for="rd-y">Текущий rotation_distance [stepper_y]</label>
+          <input id="rd-y" type="text" inputmode="decimal" value="39.88">
+        </div>
+        <div class="kpis">
+          <div class="kpi"><div class="k">Новый для X (по ошибке X)</div><div class="v" id="r-rdx">—</div></div>
+          <div class="kpi"><div class="k">Новый для Y (по ошибке Y)</div><div class="v" id="r-rdy">—</div></div>
+          <div class="kpi"><div class="k">CoreXY: оба мотора</div><div class="v" id="r-rdavg">—</div><div class="s">по среднему X и Y</div></div>
+        </div>
+        <div class="panel info">
+          <strong>Особенность CoreXY</strong>
+          На Q1 Pro [stepper_x] и [stepper_y] — это моторы A и B, каждый из них двигает обе оси. Поэтому раздельные значения по X и Y здесь не работают: ставь в обе секции одно значение «CoreXY: оба мотора» (по умолчанию у QIDI 39.88). Сильная разница ошибок X и Y на CoreXY — это ремни или механика, а не rotation_distance. Применяется после FIRMWARE_RESTART; после правки rotation_distance повтори калибровку перекоса.
+        </div>
+      </section>
+
+      <details>
+        <summary>Для справки: Marlin и RepRapFirmware (к Q1 Pro не относится)</summary>
+        <p class="small" style="margin-top:10px">Остальные блоки исходной таблицы CaliFlower, перенесены для полноты. Формулы те же, что в таблице: вариант 2 и M852 считают коэффициент только по диагонали 9 и теоретическим сторонам, поэтому при заметной ошибке размеров они расходятся с вариантом 1, Klipper и RRF. Автор CaliFlower рекомендует вариант 1.</p>
+        <div class="codebox"><div class="label"><div class="label-main"><span>Marlin, Configuration.h (вариант 1)</span></div><button class="copy-btn" data-target="out-marlin1">Скопировать</button></div><pre id="out-marlin1">—</pre></div>
+        <div class="codebox"><div class="label"><div class="label-main"><span>Marlin, Configuration.h (вариант 2)</span></div><button class="copy-btn" data-target="out-marlin2">Скопировать</button></div><pre id="out-marlin2">—</pre></div>
+        <div class="codebox"><div class="label"><div class="label-main"><span>Marlin, G-code (нужен SKEW_CORRECTION_GCODE)</span></div><button class="copy-btn" data-target="out-marlin3">Скопировать</button></div><pre id="out-marlin3">—</pre></div>
+        <div class="codebox"><div class="label"><div class="label-main"><span>RRF, config.g</span></div><button class="copy-btn" data-target="out-rrf">Скопировать</button></div><pre id="out-rrf">—</pre></div>
+        <p class="small" style="margin-top:10px">Steps/mm (Marlin, RRF): текущие X <input id="st-x" type="text" inputmode="decimal" value="100" style="width:80px"> Y <input id="st-y" type="text" inputmode="decimal" value="100" style="width:80px"> → новые X <b id="r-stx">—</b>, Y <b id="r-sty">—</b></p>
+      </details>
+    </div>
+
+    <div class="footer">QidiCaliFlower — модель, калькулятор и инструкция для QIDI Q1 Pro. Идея метода — CaliFlower (Vector 3D), исходная таблица CaliFlower Calculator v14.1 / v14.3; модель и расчёты переработаны и исправлены.</div>
+  </div>
+
+  <script>
+    // ---------- вкладки ----------
+    const TABS = ['start', 'klipper', 'measure', 'calc'];
+    function showTab(name, push) {
+      if (!TABS.includes(name)) name = 'start';
+      document.querySelectorAll('.tab-btn').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === name)));
+      document.querySelectorAll('.tab-panel').forEach((p) => p.classList.toggle('active', p.id === 'tab-' + name));
+      if (push) history.replaceState(null, '', '#' + name);
+    }
+    document.querySelectorAll('.tab-btn').forEach((b) => b.addEventListener('click', () => { showTab(b.dataset.tab, true); window.scrollTo(0, 0); }));
+    document.querySelectorAll('[data-goto]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); showTab(a.dataset.goto, true); window.scrollTo(0, 0); }));
+    showTab(location.hash.slice(1), false);
+
+    // ---------- копирование ----------
+    async function copyText(text, button) {
+      const original = button.textContent;
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+      }
+      button.textContent = 'Скопировано';
+      setTimeout(() => { button.textContent = original; }, 1400);
+    }
+    document.querySelectorAll('.copy-btn').forEach((button) => {
+      button.addEventListener('click', () => {
+        const block = document.getElementById(button.dataset.target);
+        if (block) copyText(block.textContent.replace(/\n$/, ''), button);
+      });
+    });
+
+    // ---------- STL ----------
+    const STL_B64 = '';
+    (function () {
+      const link = document.getElementById('stl-download');
+      try {
+        if (!STL_B64) { alert('Модель не входит в публичную версию. Используйте свой комплект CaliFlower.'); return; }
+        const bin = atob(STL_B64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        link.href = URL.createObjectURL(new Blob([bytes], { type: 'model/stl' }));
+      } catch {
+        link.removeAttribute('download');
+        link.href = 'QidiCaliFlower.stl';
+      }
+    })();
+
+    // ---------- калькулятор ----------
+    // Повторяет листы Calculator и Data таблицы CaliFlower v14.1.
+    const POINTS = [
+      { n: 1, base: 100, kind: 'внеш., X' }, { n: 2, base: 50, kind: 'внеш., X' },
+      { n: 3, base: 100, kind: 'внутр., X' }, { n: 4, base: 50, kind: 'внутр., X' },
+      { n: 5, base: 100, kind: 'внеш., Y' }, { n: 6, base: 50, kind: 'внеш., Y' },
+      { n: 7, base: 100, kind: 'внутр., Y' }, { n: 8, base: 50, kind: 'внутр., Y' },
+      { n: 9, base: 100, kind: 'диаг. AC' }, { n: 10, base: 100, kind: 'диаг. BD' },
+    ];
+    const STORE_KEY = 'q1-califlower-v1';
+    const $ = (id) => document.getElementById(id);
+
+    const body = $('meas-body');
+    POINTS.forEach((p, i) => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td><b>${p.n}</b><div class="kind">${p.kind}</div></td>` +
+        [0, 1, 2].map((j) => `<td><input type="text" inputmode="decimal" data-i="${i}" data-j="${j}" aria-label="Точка ${p.n}, замер ${j + 1}"></td>`).join('') +
+        `<td class="num-cell" id="avg-${i}">—</td><td class="num-cell" id="ref-${i}">—</td><td class="num-cell" id="err-${i}">—</td>`;
+      body.appendChild(tr);
+    });
+    const cells = [...body.querySelectorAll('input')];
+
+    function num(v) {
+      if (v === null || v === undefined) return NaN;
+      const s = String(v).trim().replace(',', '.');
+      if (s === '') return NaN;
+      return Number(s);
+    }
+    // ROUND из Excel: половинки от нуля
+    function xround(x, d) {
+      const f = Math.pow(10, d);
+      return Math.sign(x) * Math.round(Math.abs(x) * f + 1e-9) / f;
+    }
+    // Как Excel склеивает число со строкой: без хвостовых нулей
+    function xstr(x, d) { return String(xround(x, d)); }
+    const mean = (a) => a.reduce((s, v) => s + v, 0) / a.length;
+    const pct = (x, d = 3) => (x * 100).toFixed(d) + '%';
+    const signed = (x, d, unit = '') => (x > 0 ? '+' : '') + x.toFixed(d) + unit;
+    const deg = (r) => r * 180 / Math.PI;
+
+    function calculate(state) {
+      const scale = num(state.scale);
+      const errors = [];
+      if (!(scale >= 0.75)) errors.push('Масштаб должен быть числом не меньше 0.75.');
+      const avg = POINTS.map((p, i) => {
+        const vals = state.m[i].map(num).filter((v) => !Number.isNaN(v));
+        if (state.m[i].some((v) => String(v).trim() !== '' && Number.isNaN(num(v)))) errors.push(`Точка ${p.n}: не число.`);
+        if (vals.some((v) => v <= 0 || v > 1000)) errors.push(`Точка ${p.n}: значения должны быть от 0 до 1000.`);
+        return vals.length ? mean(vals) : NaN;
+      });
+      const ref = POINTS.map((p) => p.base * scale);
+      const err = avg.map((a, i) => (a - ref[i]) / ref[i]);
+      const r = { scale, avg, ref, err, errors };
+      const missing = POINTS.filter((p, i) => Number.isNaN(avg[i])).map((p) => p.n);
+      if (missing.length) errors.push('Нет замеров для точек: ' + missing.join(', ') + '.');
+      if (errors.length) return r;
+
+      r.X = mean(err.slice(0, 4));
+      r.Y = mean(err.slice(4, 8));
+      r.inner = mean([err[2], err[3], err[6], err[7]]);
+      r.outer = mean([err[0], err[1], err[4], err[5]]);
+
+      const AC = avg[8], BD = avg[9];
+      r.AC = AC; r.BD = BD;
+      // Data!B17..B20
+      r.AD = 50 * Math.SQRT2 * (1 + r.X) * scale;
+      const b2 = (AC * AC + BD * BD - 2 * r.AD * r.AD) / 2;
+      const cosv = b2 > 0 ? (AC * AC - r.AD * r.AD - b2) / (2 * r.AD * Math.sqrt(b2)) : NaN;
+      if (!(cosv >= -1 && cosv <= 1)) {
+        errors.push('Диагонали 9 и 10 не сходятся с размерами X и Y — проверь замеры 9 и 10.');
+        return r;
+      }
+      r.side = Math.sqrt(b2);
+      r.angle = deg(Math.acos(cosv));
+      r.skew = r.angle - 90;
+      // коэффициент Klipper (extras/skew_correction.py: calc_skew_factor) по округлённым числам команды
+      r.cmd = [xround(AC, 2), xround(BD, 2), xround(r.AD, 2)];
+      r.factor = klipperFactor(...r.cmd);
+
+      // Marlin: Data!B35..B37, RRF: Data!B46
+      const AB = 50 * Math.SQRT2 * (1 + r.Y) * scale;
+      const c = (AC * AC - AB * AB - r.AD * r.AD) / (2 * AB * r.AD);
+      r.marlinFactor = c >= -1 && c <= 1 ? Math.tan(Math.PI / 2 - Math.acos(c)) : NaN;
+      r.rrf = 100 * Math.tan((r.angle - 90) * Math.PI / 180);
+
+      // Data!B51, B52, B55, B56, B59, B60
+      const xy = mean([r.X, r.Y]);
+      r.shrink = xround((1 + xy) * 100, 2);
+      r.partScale = xround((1 - xy) * 100, 2);
+      const rdx = num(state.rdx), rdy = num(state.rdy);
+      r.rdx = (1 + r.X) * rdx;
+      r.rdy = (1 + r.Y) * rdy;
+      r.rdavg = (1 + xy) * mean([rdx, rdy]);
+      r.stx = num(state.stx) * (1 - r.X);
+      r.sty = num(state.sty) * (1 - r.Y);
+      return r;
+    }
+
+    function klipperFactor(ac, bd, ad) {
+      const side = Math.sqrt(2 * ac * ac + 2 * bd * bd - 4 * ad * ad) / 2;
+      return Math.tan(Math.PI / 2 - Math.acos((ac * ac - side * side - ad * ad) / (2 * side * ad)));
+    }
+
+    function readState() {
+      const m = POINTS.map(() => ['', '', '']);
+      cells.forEach((c) => { m[c.dataset.i][c.dataset.j] = c.value; });
+      return {
+        scale: $('scale').value, m,
+        rdx: $('rd-x').value, rdy: $('rd-y').value,
+        stx: $('st-x').value, sty: $('st-y').value,
+        verify: $('verify-mode').checked, curFactor: $('cur-factor').value,
+      };
+    }
+
+    function writeState(s) {
+      $('scale').value = s.scale ?? '1';
+      cells.forEach((c) => { c.value = (s.m && s.m[c.dataset.i] && s.m[c.dataset.i][c.dataset.j]) ?? ''; });
+      $('rd-x').value = s.rdx ?? '39.88';
+      $('rd-y').value = s.rdy ?? '39.88';
+      $('st-x').value = s.stx ?? '100';
+      $('st-y').value = s.sty ?? '100';
+      $('verify-mode').checked = !!s.verify;
+      $('cur-factor').value = s.curFactor ?? '';
+    }
+
+    function defaults() {
+      const scale = 1;
+      return { scale: '1', m: POINTS.map((p) => Array(3).fill(String(p.base * scale))), rdx: '39.88', rdy: '39.88', stx: '100', sty: '100', verify: false, curFactor: '' };
+    }
+
+    function setText(id, t) { $(id).textContent = t; }
+
+    function render() {
+      const s = readState();
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(s)); } catch { /* приватный режим */ }
+      const r = calculate(s);
+
+      // подсветка как в условном форматировании таблицы: |d| <= 1 мм зелёный, <= 5 жёлтый, иначе красный
+      cells.forEach((c) => {
+        c.classList.remove('ok', 'mid', 'far');
+        const v = num(c.value);
+        if (Number.isNaN(v) || Number.isNaN(r.ref[c.dataset.i])) return;
+        const d = Math.abs(v - r.ref[c.dataset.i]);
+        c.classList.add(d <= 1 ? 'ok' : d <= 5 ? 'mid' : 'far');
+      });
+      POINTS.forEach((p, i) => {
+        setText('avg-' + i, Number.isNaN(r.avg[i]) ? '—' : r.avg[i].toFixed(3));
+        setText('ref-' + i, Number.isNaN(r.ref[i]) ? '—' : xstr(r.ref[i], 3));
+        setText('err-' + i, i < 8 && Number.isFinite(r.err[i]) ? pct(r.err[i], 2) : '—');
+      });
+
+      const errBox = $('calc-error');
+      const ok = r.errors.length === 0;
+      errBox.hidden = ok;
+      errBox.innerHTML = ok ? '' : '<strong>Не получается посчитать</strong>' + r.errors.map((e) => `<div>${e}</div>`).join('');
+
+      const ids = ['r-x', 'r-xc', 'r-y', 'r-yc', 'r-angle', 'r-skew', 'r-skewc', 'r-in', 'r-inc', 'r-out', 'r-outc',
+        'r-factor', 'r-shift100', 'r-shift254', 'r-shrink', 'r-partscale', 'r-rdx', 'r-rdy', 'r-rdavg', 'r-stx', 'r-sty',
+        'out-setskew', 'out-calcskew', 'out-marlin1', 'out-marlin2', 'out-marlin3', 'out-rrf'];
+      $('mode-raw').hidden = s.verify;
+      $('mode-verify').hidden = !s.verify;
+      if (!ok) {
+        ids.forEach((id) => setText(id, '—'));
+        $('diag').innerHTML = '';
+        $('refine-out').innerHTML = '';
+        return;
+      }
+
+      setText('r-x', pct(r.X)); setText('r-xc', 'коррекция ' + pct(-r.X));
+      setText('r-y', pct(r.Y)); setText('r-yc', 'коррекция ' + pct(-r.Y));
+      setText('r-angle', r.angle.toFixed(4) + '°');
+      setText('r-skew', signed(r.skew, 4, '°')); setText('r-skewc', 'коррекция ' + signed(-r.skew, 4, '°'));
+      setText('r-in', pct(r.inner)); setText('r-inc', 'коррекция ' + pct(-r.inner));
+      setText('r-out', pct(r.outer)); setText('r-outc', 'коррекция ' + pct(-r.outer));
+
+      const cmd = r.cmd.map(String).join(',');
+      setText('out-setskew', `SET_SKEW XY=${cmd}\nSKEW_PROFILE SAVE=CaliFlower\nSAVE_CONFIG`);
+      setText('out-calcskew', `CALC_MEASURED_SKEW AC=${r.cmd[0]} BD=${r.cmd[1]} AD=${r.cmd[2]}`);
+      setText('r-factor', r.factor.toFixed(6));
+      setText('r-shift100', signed(-100 * r.factor, 3, ' мм'));
+      setText('r-shift254', signed(-254 * r.factor, 3, ' мм'));
+
+      setText('r-shrink', r.shrink + '%');
+      setText('r-partscale', r.partScale + '%');
+      const fmtRd = (v) => Number.isFinite(v) ? xstr(v, 3) : '—';
+      setText('r-rdx', fmtRd(r.rdx)); setText('r-rdy', fmtRd(r.rdy)); setText('r-rdavg', fmtRd(r.rdavg));
+      setText('r-stx', fmtRd(r.stx)); setText('r-sty', fmtRd(r.sty));
+
+      setText('out-marlin1', `#if ENABLED(SKEW_CORRECTION)\n  #define XY_DIAG_AC ${xstr(r.AC, 4)}\n  #define XY_DIAG_BD ${xstr(r.BD, 4)}\n  #define XY_SIDE_AD ${xstr(r.AD, 4)}`);
+      setText('out-marlin2', Number.isFinite(r.marlinFactor) ? `#if ENABLED(SKEW_CORRECTION)\n  #define XY_SKEW_FACTOR ${xstr(r.marlinFactor, 6)}` : 'ERROR');
+      setText('out-marlin3', Number.isFinite(r.marlinFactor) ? `M852 I${xstr(r.marlinFactor, 6)}\nM500` : 'ERROR');
+      setText('out-rrf', `M556 S100 X${xstr(r.rrf, 3)}`);
+
+      // диагностика
+      const notes = [];
+      const all = r.avg.flatMap((a, i) => s.m[i].map(num).filter((v) => !Number.isNaN(v)).map((v) => Math.abs(v - r.ref[i])));
+      if (all.some((d) => d > 5)) notes.push(['bad', 'Есть замеры с отклонением больше 5 мм', 'Скорее всего штангенциркуль стоял не в той точке — сверь со схемой во вкладке «Печать и замеры». Результатам ниже пока верить нельзя.']);
+      else if (all.some((d) => d > 1)) notes.push(['warn', 'Есть замеры с отклонением больше 1 мм', 'Перепроверь жёлтые ячейки. Если замер верный — проверь rotation_distance и натяжение ремней.']);
+      if (Math.abs(r.skew) > 0.5) notes.push(['warn', 'Перекос больше 0.5°', 'Сначала исправь перекос, напечатай модель заново и только потом правь размеры XY.']);
+      if (Math.abs(r.X - r.Y) > 0.005) notes.push(['warn', 'Ошибки X и Y заметно отличаются', 'На CoreXY это обычно разное натяжение ремней или механика. rotation_distance это не исправит — сначала ремни.']);
+      if (r.inner < 0 && r.outer > 0) notes.push(['info', 'Похоже на переэкструзию', 'Внутренние размеры меньше, внешние больше — стенки толще нужного. Проверь поток (flow).']);
+      if (r.inner > 0 && r.outer < 0) notes.push(['info', 'Похоже на недоэкструзию', 'Внутренние размеры больше, внешние меньше — стенки тоньше нужного. Проверь поток (flow).']);
+      $('diag').innerHTML = notes.map(([k, t, d]) => `<div class="panel ${k}"><strong>${t}</strong>${d}</div>`).join('');
+
+      // уточнение по проверочной печати
+      let refine = '';
+      if (s.verify) {
+        const resid = deg(Math.atan(r.factor));
+        const good = Math.abs(resid) < 0.05;
+        refine += `<div class="panel ${good ? 'good' : 'warn'}"><strong>Остаточный перекос ${signed(resid, 3, '°')} (так же покажет CALC_MEASURED_SKEW)</strong>` +
+          (good ? 'Коррекция работает, профиль можно оставить.' : 'Остаток заметный — профиль можно уточнить.') + '</div>';
+        const cur = num(s.curFactor);
+        if (!Number.isNaN(cur)) {
+          const next = cur + r.factor;
+          refine += `<p style="margin-top:12px">Новый xy_skew = текущий + остаток = <b>${next.toFixed(6)}</b>. SET_SKEW задать его напрямую не умеет, поэтому:</p>` +
+            `<ol><li>В printer.cfg, в самом конце, найди блок <code class="inline">#*# [skew_correction CaliFlower]</code>.</li>` +
+            `<li>Замени строку xy_skew на:</li></ol>` +
+            `<div class="codebox"><div class="label"><div class="label-main"><span>printer.cfg, блок SAVE_CONFIG</span></div><button class="copy-btn" id="copy-refine">Скопировать</button></div><pre id="out-refine">#*# xy_skew = ${next.toFixed(6)}</pre></div>` +
+            `<ol start="3"><li>FIRMWARE_RESTART, затем <code class="inline">SKEW_PROFILE LOAD=CaliFlower</code> и <code class="inline">GET_CURRENT_SKEW</code> — должно показать новое число.</li></ol>` +
+            `<p class="muted small">Другой путь: SET_SKEW CLEAR=1, закомментировать загрузку в PRINT_START, напечатать модель без коррекции и посчитать заново.</p>`;
+        } else {
+          refine += '<p class="muted small" style="margin-top:12px">Чтобы получить уточнённый коэффициент, введи текущий xy_skew из GET_CURRENT_SKEW.</p>';
+        }
+      }
+      $('refine-out').innerHTML = refine;
+      const cb = document.getElementById('copy-refine');
+      if (cb) cb.addEventListener('click', () => copyText($('out-refine').textContent, cb));
+    }
+
+    function report() {
+      const s = readState();
+      const r = calculate(s);
+      const lines = ['QidiCaliFlower — QIDI Q1 Pro', 'Масштаб: ' + s.scale];
+      POINTS.forEach((p, i) => lines.push(`${p.n}: ${s.m[i].join(' / ')}  среднее ${Number.isNaN(r.avg[i]) ? '—' : r.avg[i].toFixed(3)}`));
+      if (r.errors.length) lines.push('Ошибки: ' + r.errors.join(' '));
+      else {
+        lines.push(`Ошибка X ${pct(r.X)}, Y ${pct(r.Y)}, внутр. ${pct(r.inner)}, внешн. ${pct(r.outer)}`);
+        lines.push(`Угол ${r.angle.toFixed(4)}°, перекос ${signed(r.skew, 4, '°')}, xy_skew ${r.factor.toFixed(6)}`);
+        lines.push(`SET_SKEW XY=${r.cmd.join(',')}`);
+        lines.push(`Усадка XY ${r.shrink}%, rotation_distance CoreXY ${xstr(r.rdavg, 3)}`);
+      }
+      return lines.join('\n');
+    }
+
+    let saved = null;
+    try { saved = JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); } catch { saved = null; }
+    writeState(saved || defaults());
+    document.querySelectorAll('#tab-calc input').forEach((el) => el.addEventListener('input', render));
+    $('btn-reset').addEventListener('click', () => {
+      if (!confirm('Сбросить все замеры к эталонным значениям?')) return;
+      const keep = readState();
+      const d = defaults();
+      d.rdx = keep.rdx; d.rdy = keep.rdy; d.stx = keep.stx; d.sty = keep.sty;
+      writeState(d);
+      render();
+    });
+    $('btn-report').addEventListener('click', (e) => copyText(report(), e.currentTarget));
+    render();
+  </script>
+</body>
+</html>
